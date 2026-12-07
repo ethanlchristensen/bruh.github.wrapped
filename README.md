@@ -3,10 +3,12 @@
 A Spotify-Wrapped-style recap of your year in code. It covers **GitHub, Azure DevOps and GitLab**, includes **private repos**, and runs on your machine only.
 
 ```
-node fetch.mjs            # pull this year's data
-node serve.mjs            # open http://localhost:4173
-node fetch.mjs --year 2025
+npm start                      # scan once, then reuse that scan on later runs
+npm run refresh                # rescan, then open
+npm start -- --year 2025       # a past year (rescans if the saved scan is a different year)
 ```
+
+Then open http://localhost:4173. The first run scans every repo and branch, which takes a minute or two. The scan is saved to `data.js`, so later `npm start` runs open right away. Run `npm run refresh` when you want new numbers.
 
 Click or use the arrow keys to move through the story. The last slide is a summary card in four styles (Pop, Midnight, Terminal, Receipt) that you can download as a PNG. Tick "Hide private repo names" before sharing it. Open `http://localhost:4173/#card` to go straight to the card.
 

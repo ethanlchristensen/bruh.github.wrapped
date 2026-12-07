@@ -5,9 +5,12 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "start": "node start.mjs",
+    "refresh": "node start.mjs --refresh",
     "fetch": "node fetch.mjs",
-    "serve": "node serve.mjs",
-    "start": "node fetch.mjs && node serve.mjs"
+    "serve": "node serve.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
