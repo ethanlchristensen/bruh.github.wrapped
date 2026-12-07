@@ -101,29 +101,80 @@
   /* ---------- final card ---------- */
   .s-final { background: var(--ink); padding: 18px 16px 16px; align-items: center; justify-content: safe center; gap: 14px; overflow-y: auto; }
   .card {
-    width: 100%; max-width: 430px; background: var(--paper); border-radius: 26px; padding: 18px;
-    display: flex; flex-direction: column; gap: 10px; color: var(--ink);
+    /* Pop (default) theme tokens */
+    --card-bg: var(--paper); --card-fg: var(--ink); --card-display: var(--display); --card-radius: 26px; --tile-radius: 16px;
+    --c1: var(--blue); --c1fg: var(--paper); --c2: var(--pink); --c2fg: var(--ink); --c3: var(--lime); --c3fg: var(--ink);
+    --c4: var(--orange); --c4fg: var(--ink); --c5: var(--lav); --c5fg: var(--ink); --c6: var(--ink); --c6fg: var(--paper);
+    --tile-border: none; --line: var(--ink); --track: #cfcabd; --add: var(--lime); --del: var(--pink);
+    --h0: #e3dfd5; --h1: #9fa6ff; --h2: #5f6bff; --h3: var(--blue); --spark: rgba(255,255,255,.85);
+    --l1: var(--blue); --l2: var(--pink); --l3: var(--orange); --l4: var(--lime);
+    width: 100%; max-width: 430px; background: var(--card-bg); border-radius: var(--card-radius); padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; color: var(--card-fg);
   }
+  .card[data-style="midnight"] {
+    --card-bg: #0f1015; --card-fg: #f4f1ea; --tile-border: 1px solid #2a2c36; --line: #3a3d4a; --track: #2a2c36;
+    --c1: #1a1c25; --c1fg: var(--lime); --c2: #1a1c25; --c2fg: var(--pink); --c3: #1a1c25; --c3fg: var(--mint);
+    --c4: #1a1c25; --c4fg: var(--orange); --c5: #1a1c25; --c5fg: var(--lav); --c6: #1a1c25; --c6fg: #f4f1ea;
+    --h0: #1d1f28; --h1: #3b3f8f; --h2: #6a72ff; --h3: var(--lime); --spark: var(--lime);
+    --l1: var(--lime); --l2: var(--pink); --l3: var(--mint); --l4: var(--orange); --add: var(--mint); --del: var(--pink);
+  }
+  .card[data-style="terminal"] {
+    --card-bg: #070b08; --card-fg: #4dff88; --card-display: var(--mono); --card-radius: 10px; --tile-radius: 4px;
+    --tile-border: 1px dashed #2f8f50; --line: #2f8f50; --track: #12301c;
+    --c1: transparent; --c1fg: #4dff88; --c2: transparent; --c2fg: #4dff88; --c3: transparent; --c3fg: #4dff88;
+    --c4: transparent; --c4fg: #4dff88; --c5: transparent; --c5fg: #4dff88; --c6: transparent; --c6fg: #4dff88;
+    --h0: #0f1f14; --h1: #1d5a32; --h2: #2fa85a; --h3: #4dff88; --spark: #4dff88;
+    --l1: #4dff88; --l2: #2fa85a; --l3: #1d7a42; --l4: #b6ffcf; --add: #4dff88; --del: #ff5f56;
+    font-family: var(--mono);
+  }
+  .card[data-style="terminal"] .v, .card[data-style="terminal"] h2, .card[data-style="terminal"] .big2 { letter-spacing: -.02em; }
+  .card[data-style="terminal"] .head img { filter: grayscale(1) contrast(1.2); border-radius: 4px; outline: 1px solid #2f8f50; }
+  .card[data-style="terminal"] .chip { background: #4dff88; color: #070b08; border-radius: 2px; }
+  .card[data-style="midnight"] .chip { background: var(--lime); color: var(--ink); }
+  .tc1 { background: var(--c1); color: var(--c1fg); } .tc2 { background: var(--c2); color: var(--c2fg); }
+  .tc3 { background: var(--c3); color: var(--c3fg); } .tc4 { background: var(--c4); color: var(--c4fg); }
+  .tc5 { background: var(--c5); color: var(--c5fg); } .tc6 { background: var(--c6); color: var(--c6fg); }
+  .lines { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .lines .v { font-size: 20px; white-space: nowrap; }
+  .ratio { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+
+  /* Receipt layout */
+  .card.receipt { --card-bg: #fbfaf6; --card-fg: #161616; font-family: var(--mono); border-radius: 4px; padding: 26px 22px 30px; gap: 0;
+    -webkit-mask: radial-gradient(8px at 50% 100%, transparent 98%, #000) 50% 100% / 16px 100% repeat-x; mask: radial-gradient(8px at 50% 100%, transparent 98%, #000) 50% 100% / 16px 100% repeat-x; }
+  .receipt .rc { text-align: center; }
+  .receipt .rt { font-family: var(--display); font-weight: 900; font-size: 26px; letter-spacing: -.03em; }
+  .receipt .rs { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; opacity: .7; }
+  .receipt hr { border: 0; border-top: 1.5px dashed #161616; margin: 12px 0; }
+  .receipt .li { display: flex; gap: 8px; font-size: 13px; line-height: 1.75; }
+  .receipt .li span:first-child { white-space: nowrap; }
+  .receipt .li .dots { flex: 1; border-bottom: 1.5px dotted #9a968c; transform: translateY(-5px); }
+  .receipt .li.sub { padding-left: 14px; opacity: .7; font-size: 12px; }
+  .receipt .li.tot { font-weight: 800; font-size: 16px; }
+  .receipt .barcode { display: flex; align-items: stretch; height: 46px; gap: 1px; margin-top: 4px; }
+  .receipt .barcode i { flex: 1; background: #161616; }
+  .receipt .thanks { text-align: center; font-size: 11px; letter-spacing: .2em; margin-top: 10px; font-weight: 800; }
   .card .head { display: flex; gap: 14px; align-items: center; }
   .card .head img { width: 76px; height: 76px; border-radius: 18px; object-fit: cover; }
-  .card h2 { font-family: var(--display); font-weight: 900; font-size: 34px; letter-spacing: -.04em; line-height: 1; }
+  .card h2 { font-family: var(--card-display); font-weight: 900; font-size: 34px; letter-spacing: -.04em; line-height: 1; }
   .card .who { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 600; flex-wrap: wrap; }
   .chip { background: var(--ink); color: var(--paper); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
   .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .t { border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; }
+  .t { border: var(--tile-border); border-radius: var(--tile-radius); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; }
   .t .l { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-  .t .v { font-family: var(--display); font-weight: 900; letter-spacing: -.04em; line-height: .95; font-size: 34px; }
+  .t .v { font-family: var(--card-display); font-weight: 900; letter-spacing: -.04em; line-height: .95; font-size: 34px; }
   .t .s { font-size: 11px; font-weight: 600; margin-top: 2px; }
   .w4 { grid-column: span 4; } .w3 { grid-column: span 3; } .w2 { grid-column: span 2; } .w6 { grid-column: span 6; }
   .spark { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 8px; }
-  .spark b { flex: 1; background: rgba(255,255,255,.85); border-radius: 2px; min-height: 2px; }
+  .spark b { flex: 1; background: var(--spark); border-radius: 2px; min-height: 2px; }
   .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-  .row .big2 { font-family: var(--display); font-size: 18px; letter-spacing: -.02em; text-transform: none; }
+  .row .big2 { font-family: var(--card-display); font-size: 18px; letter-spacing: -.02em; text-transform: none; }
   .mini { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin: 6px 0; }
   .minileg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; font-weight: 600; }
   .minileg i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
   .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 2px; }
-  .heat i { aspect-ratio: 1; border-radius: 2px; background: #e3dfd5; }
+  .heat i { aspect-ratio: 1; border-radius: 2px; background: var(--h0); }
+  .boxrow { border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; align-items: center; }
+  .card[data-style="terminal"] .boxrow { border-width: 1px; border-style: dashed; border-radius: 4px; }
   .card .foot { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
 
   .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -133,6 +184,10 @@
   }
   .controls button.primary { background: var(--lime); color: var(--ink); border-color: var(--lime); }
   .controls input { accent-color: var(--lime); }
+  #cardwrap { width: 100%; max-width: 430px; }
+  .styles { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .styles button { background: transparent; color: var(--paper); border: 1.5px solid #444; border-radius: 10px; padding: 7px 12px; font: 600 12px var(--mono); cursor: pointer; }
+  .styles button.on { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 
   .empty { color: var(--paper); max-width: 520px; padding: 32px; line-height: 1.6; font-size: 15px; }
   .empty code { background: #222; padding: 2px 6px; border-radius: 4px; }
@@ -265,7 +320,8 @@ const slides = [
       <div class="quote rise d3" style="margin-top:12px">"${esc(D.topWords[0].word)}"</div>
       <div class="say rise d4" style="margin-top:8px">used ${fmt(D.topWords[0].count)} times. Runners-up: ${D.topWords.slice(1, 4).map((w) => `“${esc(w.word)}”`).join(", ")}.</div>` : ""}` },
 
-  { cls: "s-final final", html: () => `<div class="card" id="card">${cardHtml()}</div>
+  { cls: "s-final final", html: () => `<div class="styles" id="styles">${STYLES.map((st) => `<button data-style="${st.id}" class="${st.id === cardStyle ? "on" : ""}">${st.name}</button>`).join("")}</div>
+      <div id="cardwrap">${cardHtml()}</div>
       <div class="controls">
         <button class="primary" id="dl">Download PNG</button>
         <label><input type="checkbox" id="hide" ${hidePrivate ? "checked" : ""}> Hide private repo names</label>
@@ -283,56 +339,114 @@ function repoListHtml() {
       <div class="c">${fmt(r.commits)} commits</div></div>`).join("");
 }
 
+const STYLES = [
+  { id: "pop", name: "Pop" },
+  { id: "midnight", name: "Midnight" },
+  { id: "terminal", name: "Terminal" },
+  { id: "receipt", name: "Receipt" },
+];
+let cardStyle = STYLES.some((st) => st.id === localStorage.getItem("gw-style")) ? localStorage.getItem("gw-style") : "pop";
+const linesNote = T.noLineCommits ? "*excl. Azure DevOps" : "";
+
 function cardHtml() {
+  return cardStyle === "receipt" ? receiptHtml() : gridCardHtml();
+}
+
+function gridCardHtml() {
   const startDow = new Date(D.calendarStart + "T12:00:00").getDay();
   const cells = Array(startDow).fill(-1).concat(D.calendar);
   const cm = max(D.calendar);
-  const shade = (v) => v < 0 ? "transparent" : v === 0 ? "#e3dfd5" : v < cm * 0.15 ? "#9fa6ff" : v < cm * 0.4 ? "#5f6bff" : "var(--blue)";
+  const shade = (v) => v < 0 ? "transparent" : v === 0 ? "var(--h0)" : v < cm * 0.15 ? "var(--h1)" : v < cm * 0.4 ? "var(--h2)" : "var(--h3)";
   const top = D.repos[0];
-  return `
+  const L = ["var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)"];
+  const term = cardStyle === "terminal";
+  return `<div class="card" id="card" data-style="${cardStyle}">
     <div class="head">
       <img src="${D.user.avatar}" alt="">
-      <div><h2>My ${D.year}<br>${where}</h2>
+      <div><h2>${term ? `$ wrapped<br>--year ${D.year}` : `My ${D.year}<br>${where}`}</h2>
         <div class="who">@${esc(D.user.login)} <span class="chip">${persona.name}</span></div></div>
     </div>
     <div class="grid">
-      <div class="t w4" style="background:var(--blue);color:var(--paper)">
+      <div class="t w4 tc1">
         <div class="l">Commits</div>
         <div><div class="v" style="font-size:46px">${fmt(T.commits)}</div>
         <div class="spark">${D.months.map((m) => `<b style="height:${(m / max(D.months)) * 100}%"></b>`).join("")}</div></div>
       </div>
-      <div class="t w2" style="background:var(--pink)">
+      <div class="t w2 tc2">
         <div class="l">Streak</div><div><div class="v">${D.streak.longest}</div><div class="s">days in a row</div></div>
       </div>
-      <div class="t w2" style="background:var(--lime)">
+      <div class="t w2 tc3">
         <div class="l">Best month</div><div class="v" style="font-size:${MONTHS[bestMonth].length > 7 ? 15 : MONTHS[bestMonth].length > 5 ? 19 : 26}px">${MONTHS[bestMonth]}</div>
       </div>
-      <div class="t w2" style="background:var(--orange)">
+      <div class="t w2 tc4">
         <div class="l">Peak hour</div><div class="v" style="font-size:26px">${hourLabel(D.peakHour).replace(" ", "")}</div>
       </div>
-      <div class="t w2" style="background:var(--lav)">
+      <div class="t w2 tc5">
         <div class="l">Stars</div><div class="v">${fmt(T.stars)}</div>
+      </div>
+      <div class="t w6 tc6" style="min-height:0">
+        <div class="lines"><div class="l">Lines of code</div><div class="s" style="opacity:.6">${linesNote}</div></div>
+        <div class="lines" style="margin-top:6px">
+          <div class="v" style="color:var(--add)">+${fmt(T.additions)}</div>
+          <div class="v" style="color:var(--del)">−${fmt(T.deletions)}</div>
+        </div>
+        <div class="ratio"><div style="flex:${T.additions || 1};background:var(--add)"></div><div style="flex:${T.deletions || 0.001};background:var(--del)"></div></div>
       </div>
     </div>
     <div>
       <div class="row"><span>Private vs public</span><span class="big2">${privPct}% private</span></div>
-      <div class="mini"><div style="flex:${T.privateCommits || 0.001};background:var(--ink)"></div><div style="flex:${T.publicCommits || 0.001};background:#cfcabd"></div></div>
+      <div class="mini"><div style="flex:${T.privateCommits || 0.001};background:var(--l1)"></div><div style="flex:${T.publicCommits || 0.001};background:var(--track)"></div></div>
     </div>
     <div>
       <div class="row"><span>Languages</span><span class="big2">${esc(D.languages[0]?.name ?? "")}</span></div>
-      <div class="mini">${D.languages.slice(0, 4).map((l, i) => `<div style="flex:${l.pct};background:${["var(--blue)","var(--pink)","var(--orange)","var(--lime)"][i]}"></div>`).join("")}</div>
-      <div class="minileg">${D.languages.slice(0, 4).map((l, i) => `<span><i style="background:${["var(--blue)","var(--pink)","var(--orange)","var(--lime)"][i]}"></i>${esc(l.name)} ${Math.round(l.pct)}%</span>`).join("")}</div>
+      <div class="mini">${D.languages.slice(0, 4).map((l, i) => `<div style="flex:${l.pct};background:${L[i]}"></div>`).join("")}</div>
+      <div class="minileg">${D.languages.slice(0, 4).map((l, i) => `<span><i style="background:${L[i]}"></i>${esc(l.name)} ${Math.round(l.pct)}%</span>`).join("")}</div>
     </div>
-    <div class="row" style="border:2px solid var(--ink);border-radius:14px;padding:10px 12px;align-items:center">
-      <span>Top repo</span><span class="big2">${top ? esc(repoName(top)) : "—"}</span>
-    </div>
-    ${multi ? `<div class="row" style="border:2px solid var(--ink);border-radius:14px;padding:10px 12px;align-items:center">
-      <span>Platforms</span><span class="big2" style="font-size:13px">${PLATFORMS.map((p) => `${esc(p.name)} ${fmt(p.commits)}`).join(" · ")}</span></div>` : ""}
-    <div class="row" style="border:2px solid var(--ink);border-radius:14px;padding:10px 12px;align-items:center">
-      <span>Power level</span><span class="big2">${level}</span>
-    </div>
+    <div class="row boxrow"><span>Top repo</span><span class="big2">${top ? esc(repoName(top)) : "—"}</span></div>
+    ${multi ? `<div class="row boxrow"><span>Platforms</span><span class="big2" style="font-size:13px">${PLATFORMS.map((p) => `${esc(p.name)} ${fmt(p.commits)}`).join(" · ")}</span></div>` : ""}
+    <div class="row boxrow"><span>Power level</span><span class="big2">${level}</span></div>
     <div class="heat">${cells.map((v) => `<i style="background:${shade(v)}"></i>`).join("")}</div>
-    <div class="foot"><span>${fmt(T.contributions)} contributions</span><span>Git Wrapped ${D.year}</span></div>`;
+    <div class="foot"><span>${fmt(T.contributions)} contributions</span><span>Git Wrapped ${D.year}</span></div>
+  </div>`;
+}
+
+function receiptHtml() {
+  const li = (k, v, cls = "") => `<div class="li ${cls}"><span>${k}</span><span class="dots"></span><span>${v}</span></div>`;
+  const top = D.repos.slice(0, 3);
+  // Barcode: one bar per week, width from that week's activity.
+  const weeks = [];
+  for (let i = 0; i < D.calendar.length; i += 7) weeks.push(D.calendar.slice(i, i + 7).reduce((a, b) => a + b, 0));
+  const wm = max(weeks);
+  const stamp = new Date(D.generatedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return `<div class="card receipt" id="card" data-style="receipt">
+    <div class="rc"><div class="rt">GIT WRAPPED</div><div class="rs">@${esc(D.user.login)} · ${D.year} · ${stamp}</div></div>
+    <hr>
+    ${li("COMMITS", fmt(T.commits))}
+    ${li("private", fmt(T.privateCommits), "sub")}
+    ${li("public", fmt(T.publicCommits), "sub")}
+    ${multi ? PLATFORMS.map((p) => li(esc(p.name), fmt(p.commits), "sub")).join("") : ""}
+    ${li("LINES ADDED", "+" + fmt(T.additions))}
+    ${li("LINES DELETED", "−" + fmt(T.deletions))}
+    ${T.noLineCommits ? li("excl. Azure DevOps", fmt(T.noLineCommits) + " commits", "sub") : ""}
+    ${li("PULL REQUESTS", fmt(T.prs))}
+    ${T.reviews ? li("REVIEWS", fmt(T.reviews)) : ""}
+    <hr>
+    ${li("LONGEST STREAK", D.streak.longest + " days")}
+    ${li("ACTIVE DAYS", `${T.activeDays} / ${T.daysInRange}`)}
+    ${li("BEST MONTH", MONTHS[bestMonth].toUpperCase())}
+    ${li("PEAK HOUR", hourLabel(D.peakHour))}
+    ${li("STARS", fmt(T.stars))}
+    <hr>
+    ${top.map((r, i) => li(`${i + 1}. ${esc(repoName(r))}`, fmt(r.commits))).join("")}
+    <hr>
+    ${D.languages.slice(0, 4).map((l) => li(esc(l.name), Math.round(l.pct) + "%")).join("")}
+    <hr>
+    ${li("TOTAL CONTRIBUTIONS", fmt(T.contributions), "tot")}
+    ${li("CUSTOMER TYPE", persona.name.toUpperCase(), "sub")}
+    ${li("LEVEL", level.toUpperCase(), "sub")}
+    <div class="barcode" style="margin-top:14px">${weeks.map((w) => `<i style="flex:${0.4 + (w / wm) * 3}"></i><i style="flex:${1.2 - (w / wm) * 0.8};background:transparent"></i>`).join("")}</div>
+    <div class="thanks">THANK YOU FOR SHIPPING</div>
+  </div>`;
 }
 
 // ---------- story engine ----------
@@ -384,16 +498,28 @@ function go(i) {
 
 function wireFinal() {
   document.getElementById("replay").onclick = () => go(0);
+  const rerender = () => { document.getElementById("cardwrap").innerHTML = cardHtml(); };
   document.getElementById("hide").onchange = (e) => {
     hidePrivate = e.target.checked;
     localStorage.setItem("gw-hide-private", hidePrivate ? "1" : "0");
-    document.getElementById("card").innerHTML = cardHtml();
+    rerender();
   };
+  document.querySelectorAll("#styles button").forEach((b) => {
+    b.onclick = () => {
+      cardStyle = b.dataset.style;
+      localStorage.setItem("gw-style", cardStyle);
+      document.querySelectorAll("#styles button").forEach((x) => x.classList.toggle("on", x === b));
+      rerender();
+    };
+  });
   document.getElementById("dl").onclick = async (e) => {
     const btn = e.currentTarget; btn.textContent = "Rendering…";
     try {
-      const url = await htmlToImage.toPng(document.getElementById("card"), { pixelRatio: 3, backgroundColor: "#f4f1ea" });
-      const a = document.createElement("a"); a.href = url; a.download = `git-wrapped-${D.year}-${D.user.login}.png`; a.click();
+      const card = document.getElementById("card");
+      // Receipt has a torn edge, so export it on transparent; the others on their own colour.
+      const bg = cardStyle === "receipt" ? undefined : getComputedStyle(card).backgroundColor;
+      const url = await htmlToImage.toPng(card, { pixelRatio: 3, backgroundColor: bg });
+      const a = document.createElement("a"); a.href = url; a.download = `git-wrapped-${D.year}-${D.user.login}-${cardStyle}.png`; a.click();
       btn.textContent = "Download PNG";
     } catch (err) { console.error(err); btn.textContent = "Export failed (see console)"; }
   };

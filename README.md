@@ -8,7 +8,7 @@ node serve.mjs            # open http://localhost:4173
 node fetch.mjs --year 2025
 ```
 
-Click or use the arrow keys to move through the story. The last slide is a summary card you can download as a PNG. Tick "Hide private repo names" before sharing it. Open `http://localhost:4173/#card` to go straight to the card.
+Click or use the arrow keys to move through the story. The last slide is a summary card in four styles (Pop, Midnight, Terminal, Receipt) that you can download as a PNG. Tick "Hide private repo names" before sharing it. Open `http://localhost:4173/#card` to go straight to the card.
 
 ## Sources
 
