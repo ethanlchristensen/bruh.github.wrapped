@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Git Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0b0b0c;
+    --paper: #f4f1ea;
+    --blue: #2f3cff;
+    --pink: #ff4fa3;
+    --lime: #d6ff3d;
+    --orange: #ff6b1a;
+    --lav: #cbb9ff;
+    --mint: #4dffc3;
+    --display: "Unbounded", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--ink); color: var(--ink); font-family: var(--mono); overflow: hidden; }
+  button { font: inherit; cursor: pointer; }
+
+  /* ---------- story frame ---------- */
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  .story {
+    position: relative; width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9));
+    max-height: 100vh; overflow: hidden; container-type: size; border-radius: clamp(0px, (100vw - 500px) * 999, 22px);
+  }
+  .bars { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 4px; z-index: 20; }
+  .bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(0,0,0,.18); overflow: hidden; }
+  .bars i b { display: block; height: 100%; width: 0; background: currentColor; }
+  .bars i.done b { width: 100%; }
+  .slide {
+    position: absolute; inset: 0; padding: 64px 28px 36px; display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none; transition: opacity .35s ease;
+  }
+  .slide.on { opacity: 1; pointer-events: auto; }
+  .tap { position: absolute; top: 0; bottom: 0; z-index: 10; }
+  .tap.prev { left: 0; width: 30%; } .tap.next { right: 0; width: 70%; }
+  .slide.final ~ .tap, .story.at-end .tap { display: none; }
+
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .huge { font-family: var(--display); font-weight: 900; line-height: .9; letter-spacing: -.04em; font-size: 30cqw; }
+  .huge.long { font-size: 20cqw; }
+  .big { font-family: var(--display); font-weight: 900; line-height: .95; letter-spacing: -.03em; font-size: clamp(36px, 9vmin, 64px); }
+  .say { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 4.6vmin, 30px); line-height: 1.15; letter-spacing: -.01em; }
+  .note { font-size: 14px; line-height: 1.5; opacity: .8; }
+  .grow { flex: 1; }
+  .rise { opacity: 0; transform: translateY(18px); }
+  .slide.on .rise { animation: rise .6s cubic-bezier(.2,.8,.2,1) forwards; }
+  .slide.on .rise.d1 { animation-delay: .15s } .slide.on .rise.d2 { animation-delay: .35s }
+  .slide.on .rise.d3 { animation-delay: .6s }  .slide.on .rise.d4 { animation-delay: .9s }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* ---------- per-slide bits ---------- */
+  .s-intro { background: var(--ink); color: var(--paper); justify-content: center; align-items: flex-start; }
+  .s-intro img { width: 120px; height: 120px; border-radius: 28px; object-fit: cover; margin-bottom: 28px; }
+  .s-intro .bigyear { font-family: var(--display); font-weight: 900; font-size: clamp(90px, 30vmin, 200px); line-height: .85; letter-spacing: -.05em; color: var(--lime); }
+  .pill { display: inline-block; padding: 8px 14px; border-radius: 99px; border: 1.5px solid currentColor; font-size: 13px; font-weight: 600; }
+
+  .split { height: 54px; border-radius: 14px; overflow: hidden; display: flex; border: 2px solid var(--ink); }
+  .split > div { display: flex; align-items: center; padding: 0 14px; font-weight: 800; font-size: 13px; white-space: nowrap; transform-origin: left; }
+  .slide.on .split > div { animation: grow 1s .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow { from { transform: scaleX(0); } }
+
+  .cols { display: flex; align-items: flex-end; gap: 6px; height: 34vh; max-height: 300px; }
+  .cols > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+  .cols b { width: 100%; border-radius: 8px 8px 3px 3px; background: var(--ink); transform-origin: bottom; min-height: 3px; }
+  .slide.on .cols b { animation: up .8s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes up { from { transform: scaleY(0); } }
+  .cols span { font-size: 11px; font-weight: 600; }
+  .cols b.hi { background: var(--paper); outline: 2px solid var(--ink); }
+
+  .repo { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 2px solid var(--ink); }
+  .repo .n { font-family: var(--display); font-weight: 900; font-size: 26px; width: 34px; }
+  .repo .nm { font-weight: 800; font-size: 16px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .repo .c { font-weight: 600; font-size: 13px; }
+  .plats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .plats span { border: 1.5px solid currentColor; border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+  .lock.plat { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+  .lock { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--lav); margin-left: 6px; vertical-align: 2px; }
+
+  .langbar { display: flex; height: 64px; border-radius: 16px; overflow: hidden; border: 2px solid var(--paper); }
+  .langbar > div { transform-origin: left; }
+  .slide.on .langbar > div { animation: grow 1s .5s cubic-bezier(.2,.8,.2,1) both; }
+  .legend { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; margin-top: 22px; font-weight: 600; font-size: 15px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 10px; vertical-align: -1px; }
+
+  .clock { display: flex; align-items: flex-end; gap: 3px; height: 160px; }
+  .clock b { flex: 1; background: var(--mint); border-radius: 4px 4px 1px 1px; min-height: 2px; transform-origin: bottom; }
+  .slide.on .clock b { animation: up .8s cubic-bezier(.2,.8,.2,1) both; }
+  .clock-axis { display: flex; justify-content: space-between; font-size: 11px; opacity: .6; margin-top: 8px; }
+
+  .plusminus { font-family: var(--display); font-weight: 900; font-size: clamp(40px, 11vmin, 76px); letter-spacing: -.03em; line-height: 1; }
+  .quote { font-family: var(--display); font-weight: 900; font-size: clamp(54px, 16vmin, 110px); letter-spacing: -.04em; line-height: .9; }
+
+  /* ---------- final card ---------- */
+  .s-final { background: var(--ink); padding: 18px 16px 16px; align-items: center; justify-content: safe center; gap: 14px; overflow-y: auto; }
+  .card {
+    width: 100%; max-width: 430px; background: var(--paper); border-radius: 26px; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; color: var(--ink);
+  }
+  .card .head { display: flex; gap: 14px; align-items: center; }
+  .card .head img { width: 76px; height: 76px; border-radius: 18px; object-fit: cover; }
+  .card h2 { font-family: var(--display); font-weight: 900; font-size: 34px; letter-spacing: -.04em; line-height: 1; }
+  .card .who { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 600; flex-wrap: wrap; }
+  .chip { background: var(--ink); color: var(--paper); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .t { border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 104px; }
+  .t .l { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .t .v { font-family: var(--display); font-weight: 900; letter-spacing: -.04em; line-height: .95; font-size: 34px; }
+  .t .s { font-size: 11px; font-weight: 600; margin-top: 2px; }
+  .w4 { grid-column: span 4; } .w3 { grid-column: span 3; } .w2 { grid-column: span 2; } .w6 { grid-column: span 6; }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin-top: 8px; }
+  .spark b { flex: 1; background: rgba(255,255,255,.85); border-radius: 2px; min-height: 2px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .row .big2 { font-family: var(--display); font-size: 18px; letter-spacing: -.02em; text-transform: none; }
+  .mini { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+  .minileg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; font-weight: 600; }
+  .minileg i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
+  .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 2px; }
+  .heat i { aspect-ratio: 1; border-radius: 2px; background: #e3dfd5; }
+  .card .foot { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .controls button, .controls label {
+    background: transparent; color: var(--paper); border: 1.5px solid #444; border-radius: 99px;
+    padding: 9px 14px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .controls button.primary { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  .controls input { accent-color: var(--lime); }
+
+  .empty { color: var(--paper); max-width: 520px; padding: 32px; line-height: 1.6; font-size: 15px; }
+  .empty code { background: #222; padding: 2px 6px; border-radius: 4px; }
+  .empty h1 { font-family: var(--display); font-size: 40px; margin-bottom: 16px; color: var(--lime); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+
+<script src="data.js" onerror="window.WRAPPED = null"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+const D = window.WRAPPED;
+const stage = document.getElementById("stage");
+
+if (!D) {
+  stage.innerHTML = `<div class="empty"><h1>No data yet</h1>
+    Run <code>node fetch.mjs</code> in this folder first (uses your <code>gh</code> login), then reload.</div>`;
+  throw new Error("no data");
+}
+
+// ---------- helpers ----------
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const hourLabel = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+const max = (a) => Math.max(1, ...a);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+const T = D.totals;
+
+let hidePrivate = localStorage.getItem("gw-hide-private") === "1";
+const repoName = (r) => (hidePrivate && r.isPrivate ? "secret project" : r.name);
+
+const bestMonth = D.months.indexOf(Math.max(...D.months));
+const bestWeekday = D.weekdays.indexOf(Math.max(...D.weekdays));
+const weekendShare = (D.weekdays[0] + D.weekdays[6]) / Math.max(1, T.contributions);
+const persona =
+  D.nightShare > 0.35 ? { name: "Night Owl", why: `${Math.round(D.nightShare * 100)}% of your commits landed between 10 PM and 5 AM.` } :
+  D.morningShare > 0.3 ? { name: "Early Bird", why: `${Math.round(D.morningShare * 100)}% of your commits were before 11 AM.` } :
+  weekendShare > 0.45 ? { name: "Weekend Warrior", why: `${Math.round(weekendShare * 100)}% of your activity happened on Saturdays and Sundays.` } :
+  { name: "Nine-to-Fiver", why: `Your commits clustered around ${hourLabel(D.peakHour)}, right in working hours.` };
+const level = [[100, "Rookie"], [300, "Adventurer"], [700, "Builder"], [1500, "Powerhouse"], [Infinity, "Legend"]].find(([n]) => T.commits < n)[1];
+const PLATFORMS = (D.platforms || []).filter((p) => p.commits > 0);
+const multi = PLATFORMS.length > 1;
+const where = multi ? "in code" : "on GitHub";
+const privPct = T.commits ? Math.round((T.privateCommits / T.commits) * 100) : 0;
+
+// ---------- slides ----------
+const slides = [
+  { cls: "s-intro", bar: "var(--paper)", html: () => `
+      <img class="rise" src="${D.user.avatar}" alt="">
+      <div class="kicker rise d1" style="color:var(--lime)">@${esc(D.user.login)}</div>
+      <div class="bigyear rise d2">${D.year}</div>
+      <div class="say rise d3" style="margin-top:14px">Your year in code,<br>including the parts nobody saw.</div>
+      <div class="grow"></div>
+      <div class="note rise d4">Tap to continue →</div>` },
+
+  { bg: "var(--blue)", fg: "var(--paper)", html: () => `
+      <div class="kicker rise">This year you made</div>
+      <div class="huge rise d1 ${T.commits >= 1000 ? "long" : ""}" style="margin-top:18px" data-count="${T.commits}">0</div>
+      <div class="say rise d2">commits across ${T.reposTouched} repos.</div>
+      ${multi ? `<div class="plats rise d2">${PLATFORMS.map((p) => `<span>${esc(p.name)} <b>${fmt(p.commits)}</b></span>`).join("")}</div>` : ""}
+      ${T.branchOnlyCommits ? `<div class="note rise d2" style="margin-top:10px">Including ${fmt(T.branchOnlyCommits)} on branches that never made it into main.</div>` : ""}
+      <div class="grow"></div>
+      <div class="say rise d3" style="margin-bottom:16px"><span style="color:var(--lime)">${fmt(T.privateCommits)}</span> of them (${privPct}%) were in private repos, the ones your profile graph never shows.</div>
+      <div class="split rise d3" style="border-color:var(--paper)">
+        <div style="flex:${T.privateCommits || 0.001};background:var(--lime);color:var(--ink)">🔒 ${fmt(T.privateCommits)}</div>
+        <div style="flex:${T.publicCommits || 0.001};background:var(--paper);color:var(--ink)">public ${fmt(T.publicCommits)}</div>
+      </div>` },
+
+  { bg: "var(--pink)", html: () => `
+      <div class="kicker rise">Longest streak</div>
+      <div class="huge rise d1" style="margin-top:18px" data-count="${D.streak.longest}">0</div>
+      <div class="say rise d2">days in a row, ending ${D.streak.longestEnd ? fmtDate(D.streak.longestEnd).replace(/^\w+, /, "") : "—"}.</div>
+      <div class="grow"></div>
+      <div class="big rise d3"><span data-count="${T.activeDays}">0</span> <span style="font-size:.5em;letter-spacing:0">active days</span></div>
+      <div class="note rise d4" style="margin-top:8px">out of ${T.daysInRange} so far. That's ${Math.round((T.activeDays / T.daysInRange) * 100)}% of the year with at least one contribution.</div>` },
+
+  { bg: "var(--lime)", html: () => `
+      <div class="kicker rise">Your biggest month</div>
+      <div class="big rise d1" style="margin-top:14px;font-size:clamp(52px,14vmin,96px)">${MONTHS[bestMonth]}</div>
+      <div class="say rise d2" style="margin-top:6px">${fmt(D.months[bestMonth])} contributions in a single month.</div>
+      <div class="grow"></div>
+      <div class="cols rise d2">${D.months.map((m, i) => `
+        <div><b class="${i === bestMonth ? "hi" : ""}" style="height:${(m / max(D.months)) * 100}%;animation-delay:${0.5 + i * 0.05}s"></b><span>${MONTHS[i][0]}</span></div>`).join("")}
+      </div>` },
+
+  { bg: "var(--orange)", html: () => `
+      <div class="kicker rise">Your busiest day</div>
+      <div class="say rise d1" style="margin-top:14px">${fmtDate(D.busiestDay.date)}</div>
+      <div class="huge rise d2 ${D.busiestDay.count >= 1000 ? "long" : ""}" data-count="${D.busiestDay.count}">0</div>
+      <div class="say rise d2">contributions in one day.</div>
+      <div class="grow"></div>
+      <div class="say rise d3" style="margin-bottom:14px">${DAYS[bestWeekday]}s were your day.</div>
+      <div class="cols rise d3" style="height:22vh">${D.weekdays.map((w, i) => `
+        <div><b class="${i === bestWeekday ? "hi" : ""}" style="height:${(w / max(D.weekdays)) * 100}%;animation-delay:${0.8 + i * 0.06}s"></b><span>${DAYS[i].slice(0, 3)}</span></div>`).join("")}
+      </div>` },
+
+  { bg: "var(--ink)", fg: "var(--paper)", bar: "var(--paper)", html: () => `
+      <div class="kicker rise" style="color:var(--mint)">Your coding personality</div>
+      <div class="big rise d1" style="margin-top:14px;font-size:clamp(48px,13vmin,90px)">${persona.name}</div>
+      <div class="say rise d2" style="margin-top:10px">${persona.why}</div>
+      <div class="grow"></div>
+      <div class="note rise d3" style="margin-bottom:10px">Peak hour: <b style="color:var(--mint)">${hourLabel(D.peakHour)}</b></div>
+      <div class="clock rise d3">${D.hours.map((h, i) => `<b style="height:${(h / max(D.hours)) * 100}%;animation-delay:${0.7 + i * 0.03}s;${i === D.peakHour ? "background:var(--lime)" : ""}"></b>`).join("")}</div>
+      <div class="clock-axis"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div>` },
+
+  { bg: "var(--lav)", html: () => `
+      <div class="kicker rise">Where you spent your time</div>
+      <div class="big rise d1" style="margin:14px 0 18px">Top repos</div>
+      <div class="rise d2" id="repoList">${repoListHtml()}</div>` },
+
+  { bg: "var(--blue)", fg: "var(--paper)", html: () => `
+      <div class="kicker rise">You mostly wrote</div>
+      <div class="big rise d1" style="margin-top:14px;font-size:clamp(48px,13vmin,90px)">${esc(D.languages[0]?.name ?? "code")}</div>
+      <div class="say rise d2" style="margin-top:6px">${Math.round(D.languages[0]?.pct ?? 0)}% of your work, by commits.</div>
+      <div class="grow"></div>
+      <div class="langbar rise d2">${D.languages.map((l, i) => `<div style="flex:${l.pct};background:${langColor(i)};animation-delay:${0.5 + i * 0.1}s"></div>`).join("")}</div>
+      <div class="legend rise d3">${D.languages.map((l, i) => `<div><i style="background:${langColor(i)}"></i>${esc(l.name)}</div><div>${l.pct.toFixed(l.pct < 1 ? 1 : 0)}%</div>`).join("")}</div>` },
+
+  { bg: "var(--pink)", html: () => `
+      <div class="kicker rise">Lines of code</div>
+      <div class="plusminus rise d1" style="margin-top:18px">+<span data-count="${T.additions}">0</span></div>
+      <div class="plusminus rise d2" style="opacity:.55">−<span data-count="${T.deletions}">0</span></div>
+      <div class="note rise d2" style="margin-top:10px">Net ${fmt(T.additions - T.deletions)} lines added, plus ${T.prs} pull requests${T.reviews ? `, ${T.reviews} reviews` : ""} and ${T.issues} issue${T.issues === 1 ? "" : "s"}.${T.noLineCommits ? ` (Azure DevOps doesn't report line counts, so its ${fmt(T.noLineCommits)} commits aren't in these totals.)` : ""}</div>
+      <div class="grow"></div>
+      ${D.topWords[0] ? `
+      <div class="kicker rise d3">Your favourite way to start a commit message</div>
+      <div class="quote rise d3" style="margin-top:12px">"${esc(D.topWords[0].word)}"</div>
+      <div class="say rise d4" style="margin-top:8px">used ${fmt(D.topWords[0].count)} times. Runners-up: ${D.topWords.slice(1, 4).map((w) => `“${esc(w.word)}”`).join(", ")}.</div>` : ""}` },
+
+  { cls: "s-final final", html: () => `<div class="card" id="card">${cardHtml()}</div>
+      <div class="controls">
+        <button class="primary" id="dl">Download PNG</button>
+        <label><input type="checkbox" id="hide" ${hidePrivate ? "checked" : ""}> Hide private repo names</label>
+        <button id="replay">Replay</button>
+      </div>` },
+];
+
+const LANG_PALETTE = ["var(--lime)", "var(--pink)", "var(--orange)", "var(--lav)", "var(--mint)", "var(--paper)"];
+function langColor(i) { return LANG_PALETTE[i % LANG_PALETTE.length]; }
+
+function repoListHtml() {
+  return D.repos.slice(0, 5).map((r, i) => `
+    <div class="repo"><div class="n">${i + 1}</div>
+      <div class="nm">${esc(repoName(r))}${r.isPrivate ? '<span class="lock">private</span>' : ""}${multi ? `<span class="lock plat">${esc(r.platform)}</span>` : ""}</div>
+      <div class="c">${fmt(r.commits)} commits</div></div>`).join("");
+}
+
+function cardHtml() {
+  const startDow = new Date(D.calendarStart + "T12:00:00").getDay();
+  const cells = Array(startDow).fill(-1).concat(D.calendar);
+  const cm = max(D.calendar);
+  const shade = (v) => v < 0 ? "transparent" : v === 0 ? "#e3dfd5" : v < cm * 0.15 ? "#9fa6ff" : v < cm * 0.4 ? "#5f6bff" : "var(--blue)";
+  const top = D.repos[0];
+  return `
+    <div class="head">
+      <img src="${D.user.avatar}" alt="">
+      <div><h2>My ${D.year}<br>${where}</h2>
+        <div class="who">@${esc(D.user.login)} <span class="chip">${persona.name}</span></div></div>
+    </div>
+    <div class="grid">
+      <div class="t w4" style="background:var(--blue);color:var(--paper)">
+        <div class="l">Commits</div>
+        <div><div class="v" style="font-size:46px">${fmt(T.commits)}</div>
+        <div class="spark">${D.months.map((m) => `<b style="height:${(m / max(D.months)) * 100}%"></b>`).join("")}</div></div>
+      </div>
+      <div class="t w2" style="background:var(--pink)">
+        <div class="l">Streak</div><div><div class="v">${D.streak.longest}</div><div class="s">days in a row</div></div>
+      </div>
+      <div class="t w2" style="background:var(--lime)">
+        <div class="l">Best month</div><div class="v" style="font-size:${MONTHS[bestMonth].length > 7 ? 15 : MONTHS[bestMonth].length > 5 ? 19 : 26}px">${MONTHS[bestMonth]}</div>
+      </div>
+      <div class="t w2" style="background:var(--orange)">
+        <div class="l">Peak hour</div><div class="v" style="font-size:26px">${hourLabel(D.peakHour).replace(" ", "")}</div>
+      </div>
+      <div class="t w2" style="background:var(--lav)">
+        <div class="l">Stars</div><div class="v">${fmt(T.stars)}</div>
+      </div>
+    </div>
+    <div>
+      <div class="row"><span>Private vs public</span><span class="big2">${privPct}% private</span></div>
+      <div class="mini"><div style="flex:${T.privateCommits || 0.001};background:var(--ink)"></div><div style="flex:${T.publicCommits || 0.001};background:#cfcabd"></div></div>
+    </div>
+    <div>
+      <div class="row"><span>Languages</span><span class="big2">${esc(D.languages[0]?.name ?? "")}</span></div>
+      <div class="mini">${D.languages.slice(0, 4).map((l, i) => `<div style="flex:${l.pct};background:${["var(--blue)","var(--pink)","var(--orange)","var(--lime)"][i]}"></div>`).join("")}</div>
+      <div class="minileg">${D.languages.slice(0, 4).map((l, i) => `<span><i style="background:${["var(--blue)","var(--pink)","var(--orange)","var(--lime)"][i]}"></i>${esc(l.name)} ${Math.round(l.pct)}%</span>`).join("")}</div>
+    </div>
+    <div class="row" style="border:2px solid var(--ink);border-radius:14px;padding:10px 12px;align-items:center">
+      <span>Top repo</span><span class="big2">${top ? esc(repoName(top)) : "—"}</span>
+    </div>
+    ${multi ? `<div class="row" style="border:2px solid var(--ink);border-radius:14px;padding:10px 12px;align-items:center">
+      <span>Platforms</span><span class="big2" style="font-size:13px">${PLATFORMS.map((p) => `${esc(p.name)} ${fmt(p.commits)}`).join(" · ")}</span></div>` : ""}
+    <div class="row" style="border:2px solid var(--ink);border-radius:14px;padding:10px 12px;align-items:center">
+      <span>Power level</span><span class="big2">${level}</span>
+    </div>
+    <div class="heat">${cells.map((v) => `<i style="background:${shade(v)}"></i>`).join("")}</div>
+    <div class="foot"><span>${fmt(T.contributions)} contributions</span><span>Git Wrapped ${D.year}</span></div>`;
+}
+
+// ---------- story engine ----------
+const story = document.createElement("div");
+story.className = "story";
+story.innerHTML = `<div class="bars">${slides.map(() => "<i><b></b></i>").join("")}</div>
+  ${slides.map((s, i) => `<section class="slide ${s.cls || ""}" style="${s.bg ? `background:${s.bg};` : ""}${s.fg ? `color:${s.fg};` : ""}"></section>`).join("")}
+  <div class="tap prev"></div><div class="tap next"></div>`;
+stage.appendChild(story);
+const sectionEls = [...story.querySelectorAll(".slide")];
+const barEls = [...story.querySelectorAll(".bars i")];
+const DURATION = 6500;
+let idx = -1, timer = null, start = 0, raf = null;
+
+function countUp(el) {
+  const target = Number(el.dataset.count);
+  const t0 = performance.now(), dur = 1300;
+  const tick = (t) => {
+    const p = Math.min(1, (t - t0) / dur);
+    el.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function go(i) {
+  if (i < 0 || i >= slides.length) return;
+  idx = i;
+  sectionEls.forEach((el, k) => {
+    el.classList.toggle("on", k === i);
+    if (k === i) {
+      el.innerHTML = slides[k].html();
+      el.querySelectorAll("[data-count]").forEach(countUp);
+    }
+  });
+  const s = slides[i];
+  story.querySelector(".bars").style.color = s.bar || "var(--ink)";
+  story.querySelector(".bars").style.display = i === slides.length - 1 ? "none" : "flex";
+  story.classList.toggle("at-end", i === slides.length - 1);
+  barEls.forEach((b, k) => { b.classList.toggle("done", k < i); b.firstChild.style.width = k < i ? "100%" : "0"; });
+  clearTimeout(timer); cancelAnimationFrame(raf);
+  if (i < slides.length - 1) {
+    start = performance.now();
+    const fill = (t) => { barEls[i].firstChild.style.width = Math.min(100, ((t - start) / DURATION) * 100) + "%"; raf = requestAnimationFrame(fill); };
+    raf = requestAnimationFrame(fill);
+    timer = setTimeout(() => go(i + 1), DURATION);
+  } else wireFinal();
+}
+
+function wireFinal() {
+  document.getElementById("replay").onclick = () => go(0);
+  document.getElementById("hide").onchange = (e) => {
+    hidePrivate = e.target.checked;
+    localStorage.setItem("gw-hide-private", hidePrivate ? "1" : "0");
+    document.getElementById("card").innerHTML = cardHtml();
+  };
+  document.getElementById("dl").onclick = async (e) => {
+    const btn = e.currentTarget; btn.textContent = "Rendering…";
+    try {
+      const url = await htmlToImage.toPng(document.getElementById("card"), { pixelRatio: 3, backgroundColor: "#f4f1ea" });
+      const a = document.createElement("a"); a.href = url; a.download = `git-wrapped-${D.year}-${D.user.login}.png`; a.click();
+      btn.textContent = "Download PNG";
+    } catch (err) { console.error(err); btn.textContent = "Export failed (see console)"; }
+  };
+}
+
+story.querySelector(".tap.next").onclick = () => go(idx + 1);
+story.querySelector(".tap.prev").onclick = () => go(Math.max(0, idx - 1));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " ") go(idx + 1);
+  if (e.key === "ArrowLeft") go(idx - 1);
+  if (e.key === "End") go(slides.length - 1);
+});
+go(location.hash === "#card" ? slides.length - 1 : 0);
+</script>
+</body>
+</html>

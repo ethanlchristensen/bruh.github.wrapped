@@ -1,0 +1,11 @@
+# Your generated stats (includes private repo names)
+data.js
+*.png
+
+# Your Azure DevOps / GitLab tokens
+wrapped.config.json
+.env
+
+# Local tooling
+node_modules/
+.claude/

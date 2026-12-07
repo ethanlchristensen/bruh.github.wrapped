@@ -1,0 +1,11 @@
+{
+  "emails": ["you@work.com"],
+  "azureDevOps": {
+    "token": "ADO personal access token (Code: Read, Project and Team: Read)",
+    "orgs": ["your-org"]
+  },
+  "gitlab": {
+    "token": "GitLab personal access token (read_api)",
+    "host": "https://gitlab.com"
+  }
+}

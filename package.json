@@ -1,0 +1,13 @@
+{
+  "name": "git-wrapped",
+  "version": "1.0.0",
+  "description": "A Spotify-Wrapped-style recap of your year in code across GitHub, Azure DevOps and GitLab, private repos included.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "fetch": "node fetch.mjs",
+    "serve": "node serve.mjs",
+    "start": "node fetch.mjs && node serve.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
