@@ -3,15 +3,19 @@
 //   npm start                     -> reuse the last scan if there is one, otherwise scan
 //   npm start -- --refresh        -> always rescan first
 //   npm start -- --year 2025      -> reuse a 2025 scan, or scan 2025 if the saved one is another year
+//   npm run refresh -- --only ado -> rescan just Azure DevOps (or github, gitlab, or a list like
+//                                    github,ado) and reuse the saved results for the others
 //
-// The scan is saved in data.js (one year at a time).
+// The finished wrapped is saved in data.js; each platform's raw results in cache/<year>.json.
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-const refresh = args.includes("--refresh");
+const onlyArg = args.indexOf("--only");
+const only = onlyArg >= 0 ? args[onlyArg + 1] : null;
+const refresh = args.includes("--refresh") || only !== null;
 const yearArg = args.indexOf("--year");
 const wantYear = yearArg >= 0 ? Number(args[yearArg + 1]) : null;
 
@@ -33,6 +37,7 @@ function ago(iso) {
 }
 
 const reason =
+  only ? `--only ${only}` :
   refresh ? "--refresh" :
   !saved ? "no saved scan yet" :
   wantYear && wantYear !== saved.year ? `saved scan is for ${saved.year}, not ${wantYear}` :
@@ -42,6 +47,7 @@ if (reason) {
   console.log(`Scanning (${reason})...\n`);
   const fetchArgs = [fileURLToPath(new URL("./fetch.mjs", import.meta.url))];
   if (wantYear) fetchArgs.push("--year", String(wantYear));
+  if (only) fetchArgs.push("--only", only);
   const r = spawnSync(process.execPath, fetchArgs, { stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status ?? 1);
   console.log();

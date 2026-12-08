@@ -6,9 +6,12 @@ A Spotify-Wrapped-style recap of your year in code. It covers **GitHub, Azure De
 npm start                      # scan once, then reuse that scan on later runs
 npm run refresh                # rescan, then open
 npm start -- --year 2025       # a past year (rescans if the saved scan is a different year)
+npm run refresh -- --only ado  # rescan just one platform: github, ado or gitlab (or github,ado)
 ```
 
 Then open http://localhost:4173. The first run scans every repo and branch, which takes a minute or two. The scan is saved to `data.js`, so later `npm start` runs open right away. Run `npm run refresh` when you want new numbers.
+
+Each platform's results are also saved separately (in `cache/`). So if you set up Azure DevOps or GitLab later, `npm run refresh -- --only ado` scans just that platform and reuses your saved GitHub results. `--only` never scans the platforms you didn't list: if one has nothing saved yet (say, a fresh clone), it's left out until you run `--only` with it, and the scan says so.
 
 Click or use the arrow keys to move through the story. The last slide is a summary card in four styles (Pop, Midnight, Terminal, Receipt) that you can download as a PNG. Tick "Hide private repo names" before sharing it. Open `http://localhost:4173/#card` to go straight to the card.
 
@@ -43,4 +46,4 @@ What it still can't see:
 - commits made with an email the script doesn't know about (see above)
 - GitHub org repos that need SSO authorization for the `gh` token
 
-`data.js` (your private repo names) and `wrapped.config.json` (your tokens) are both in `.gitignore`.
+`data.js` and `cache/` (your private repo names) and `wrapped.config.json` (your tokens) are all in `.gitignore`.

@@ -1,5 +1,6 @@
 # Your generated stats (includes private repo names)
 data.js
+cache/
 *.png
 
 # Your Azure DevOps / GitLab tokens
